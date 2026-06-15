@@ -1,58 +1,73 @@
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { expect, test } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 
 import { App } from "./App.js";
 
-type AppTestSetup = {
-  readonly addButton: HTMLElement;
-  readonly titleInput: HTMLElement;
-  readonly user: ReturnType<typeof userEvent.setup>;
-};
+/** Restores browser state after App shell tests. */
+function teardownAppTest(): void {
+  cleanup();
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.stubGlobal("WebSocket", undefined);
+  window.history.replaceState(null, "", "/");
+}
 
-/**
- * Renders the todo app and returns its primary controls.
- */
-function setupAppTest(): AppTestSetup {
-  const user = userEvent.setup();
+/** Creates a JSON response for a mocked API request. */
+function jsonResponse(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), { status });
+}
+
+/** Installs the unauthenticated session response used by shell tests. */
+function installUnauthenticatedSession(): void {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      jsonResponse(401, {
+        error: "UNAUTHENTICATED",
+        message: "Authentication required."
+      })
+    )
+  );
+}
+
+/** Installs an authenticated API state whose list load fails. */
+function installAuthenticatedListLoadFailure(): void {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) => {
+      const path = typeof input === "string" ? input : input instanceof URL ? input.pathname : input.url;
+
+      if (path === "/auth/session") {
+        return jsonResponse(200, {
+          user: {
+            id: "user-1",
+            username: "ada"
+          }
+        });
+      }
+
+      return jsonResponse(503, {
+        error: "LISTS_UNAVAILABLE",
+        message: "List service is unavailable."
+      });
+    })
+  );
+}
+
+test("routes unauthenticated users to the login screen", async () => {
+  teardownAppTest();
+  installUnauthenticatedSession();
 
   render(<App />);
 
-  return {
-    addButton: screen.getByRole("button", { name: "Add" }),
-    titleInput: screen.getByLabelText("Todo"),
-    user
-  };
-}
-
-/**
- * Verifies that the simple todo form renders.
- */
-function rendersTodoForm(): void {
-  render(<App />);
-
-  expect(screen.getByLabelText("Todo")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
-}
-
-test("renders the simple todo form", rendersTodoForm);
-
-test("adds a submitted todo to the list", async () => {
-  const { addButton, titleInput, user } = setupAppTest();
-
-  await user.type(titleInput, "Write workshop plan");
-  await user.click(addButton);
-
-  expect(screen.getByRole("listitem")).toHaveTextContent("Write workshop plan");
-  expect(titleInput).toHaveValue("");
+  expect(await screen.findByRole("heading", { name: "Log in" })).toBeInTheDocument();
 });
 
-test("ignores blank todo submissions", async () => {
-  const { addButton, titleInput, user } = setupAppTest();
+test("renders a useful root route error when authenticated list loading fails", async () => {
+  teardownAppTest();
+  installAuthenticatedListLoadFailure();
 
-  await user.type(titleInput, "   ");
-  await user.click(addButton);
+  render(<App />);
 
-  expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
-  expect(titleInput).toHaveValue("   ");
+  expect(await screen.findByRole("alert")).toHaveTextContent("List service is unavailable.");
 });

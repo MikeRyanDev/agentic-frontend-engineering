@@ -1,45 +1,93 @@
 import { expect, test } from "vitest";
 
-import { getRenderBudgetFailures, summarizeRenderSamples, type RenderSample } from "./performance.js";
+import {
+  assertRenderBudget,
+  getRenderBudgetFailures,
+  summarizeRenderSamples,
+  type RenderSample
+} from "./performance.js";
+
+const fastRenderSamples: RenderSample[] = [
+  {
+    actualDuration: 4,
+    baseDuration: 10,
+    commitTime: 14,
+    id: "TodoList",
+    phase: "mount",
+    startTime: 10
+  },
+  {
+    actualDuration: 2,
+    baseDuration: 10,
+    commitTime: 24,
+    id: "TodoList",
+    phase: "update",
+    startTime: 22
+  }
+];
 
 /**
- * Creates a profiler render sample for helper tests.
+ * Verifies that render samples are summarized across the budget dimensions agents use.
  */
-function createRenderSample(actualDuration: number): RenderSample {
-  return {
-    actualDuration,
-    baseDuration: actualDuration + 1,
-    commitTime: actualDuration + 2,
-    id: "sample",
-    phase: "mount",
-    startTime: actualDuration - 1
-  };
+function summarizesRenderSamples(): void {
+  expect(summarizeRenderSamples(fastRenderSamples)).toEqual({
+    commitCount: 2,
+    maxActualDurationMs: 4,
+    maxBaseDurationMs: 10,
+    totalActualDurationMs: 6
+  });
 }
 
-test("summarizes profiler render samples", () => {
-  const summary = summarizeRenderSamples([createRenderSample(3), createRenderSample(5)]);
+/**
+ * Verifies that render-budget failures are reported with actionable text.
+ */
+function reportsRenderBudgetFailures(): void {
+  expect(
+    getRenderBudgetFailures(summarizeRenderSamples(fastRenderSamples), {
+      maxActualDurationMs: 3,
+      maxCommitCount: 1,
+      maxTotalActualDurationMs: 5
+    })
+  ).toEqual([
+    "commit count 2 exceeded 1",
+    "max actual duration 4.00ms exceeded 3.00ms",
+    "total actual duration 6.00ms exceeded 5.00ms"
+  ]);
+}
 
-  expect(summary).toEqual({
-    commitCount: 2,
+/**
+ * Runs the render budget assertion against samples inside the supplied budget.
+ */
+function assertFastRenderSamplesStayWithinBudget(): void {
+  assertRenderBudget(fastRenderSamples, {
     maxActualDurationMs: 5,
-    maxBaseDurationMs: 6,
-    totalActualDurationMs: 8
+    maxCommitCount: 2,
+    maxTotalActualDurationMs: 8
   });
-});
+}
 
-test("reports render-budget failures", () => {
-  const failures = getRenderBudgetFailures(
-    {
-      commitCount: 3,
-      maxActualDurationMs: 10,
-      maxBaseDurationMs: 12,
-      totalActualDurationMs: 22
-    },
-    {
-      maxCommitCount: 2,
-      maxTotalActualDurationMs: 20
-    }
-  );
+/**
+ * Verifies that the assertion helper accepts samples inside the supplied render budget.
+ */
+function acceptsSamplesWithinBudget(): void {
+  expect(assertFastRenderSamplesStayWithinBudget).not.toThrow();
+}
 
-  expect(failures).toEqual(["commit count 3 exceeded 2", "total actual duration 22.00ms exceeded 20.00ms"]);
-});
+/**
+ * Verifies that the Vitest matcher accepts samples inside the supplied render budget.
+ */
+function matchesSamplesWithinBudget(): void {
+  expect(fastRenderSamples).toStayWithinRenderBudget({
+    maxActualDurationMs: 5,
+    maxCommitCount: 2,
+    maxTotalActualDurationMs: 8
+  });
+}
+
+test("summarizes render samples", summarizesRenderSamples);
+
+test("reports render-budget failures", reportsRenderBudgetFailures);
+
+test("accepts samples within budget", acceptsSamplesWithinBudget);
+
+test("matches samples within budget", matchesSamplesWithinBudget);
