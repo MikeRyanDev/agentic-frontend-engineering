@@ -24,6 +24,13 @@ Canonical checked-in skill source: `.agents/skills`.
 - Checked-in path: `.agents/skills/research`
 - Note: created for repo-level research workflows that combine delegated repo search, online search, synthesis, and validation.
 
+## orchestration
+
+- Source: local
+- Path: `.agents/skills/orchestration`
+- Checked-in path: `.agents/skills/orchestration`
+- Note: created for coordinator-only implementation workflows that delegate atomic tasks, reconcile outputs, and require independent validation before handoff.
+
 ## frontend-design
 
 - Source: local
