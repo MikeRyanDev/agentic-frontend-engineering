@@ -1,18 +1,16 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 
 import { App } from "./App.js";
 
 /**
- * Verifies that the routed frontend shell renders the starter confirmation text.
+ * Verifies that the simple todo form renders.
  */
-function rendersBareRoutedShell(): void {
-  const { container } = render(<App />);
+function rendersTodoForm(): void {
+  render(<App />);
 
-  const shell = container.querySelector("main.app-shell");
-
-  expect(shell).toBeInTheDocument();
-  expect(shell).toHaveTextContent("It works!");
+  expect(screen.getByLabelText("Todo")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Add" })).toBeInTheDocument();
 }
 
-test("renders the bare routed shell", rendersBareRoutedShell);
+test("renders the simple todo form", rendersTodoForm);
