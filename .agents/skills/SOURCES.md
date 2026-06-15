@@ -23,3 +23,10 @@ Canonical checked-in skill source: `.agents/skills`.
 - Path: `.agents/skills/research`
 - Checked-in path: `.agents/skills/research`
 - Note: created for repo-level research workflows that combine delegated repo search, online search, synthesis, and validation.
+
+## frontend-design
+
+- Source: local
+- Path: `.agents/skills/frontend-design`
+- Checked-in path: `.agents/skills/frontend-design`
+- Note: created for frontend UI design workflows with light-theme palette guidance, hierarchy rules, responsive screenshot validation, and PR screenshot evidence.
