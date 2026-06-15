@@ -1,5 +1,5 @@
-import type { FormEvent, ReactElement } from "react";
-import { useState } from "react";
+import type { ChangeEvent, FormEvent, ReactElement } from "react";
+import { useRef, useState } from "react";
 
 import "./styles.css";
 
@@ -9,11 +9,29 @@ type Todo = {
 };
 
 /**
+ * Creates the next todo item from a known id and draft title.
+ */
+function createTodo(id: number, title: string): Todo {
+  return {
+    id,
+    title
+  };
+}
+
+/**
  * Renders a deliberately small in-memory todo app.
  */
 export function App(): ReactElement {
   const [todoTitle, setTodoTitle] = useState("");
   const [todos, setTodos] = useState<Todo[]>([]);
+  const nextTodoId = useRef(1);
+
+  /**
+   * Stores the current todo title draft.
+   */
+  function updateTodoTitle(event: ChangeEvent<HTMLInputElement>): void {
+    setTodoTitle(event.target.value);
+  }
 
   /**
    * Adds the current draft todo title to the in-memory list.
@@ -27,7 +45,10 @@ export function App(): ReactElement {
       return;
     }
 
-    setTodos((currentTodos) => [...currentTodos, { id: Date.now(), title }]);
+    const todo = createTodo(nextTodoId.current, title);
+
+    nextTodoId.current += 1;
+    setTodos((currentTodos) => [...currentTodos, todo]);
     setTodoTitle("");
   }
 
@@ -38,7 +59,7 @@ export function App(): ReactElement {
         <div className="todo-entry">
           <input
             id="todo-title"
-            onChange={(event) => setTodoTitle(event.target.value)}
+            onChange={updateTodoTitle}
             placeholder="Add a todo"
             type="text"
             value={todoTitle}
