@@ -30,3 +30,31 @@ Canonical checked-in skill source: `.agents/skills`.
 - Path: `.agents/skills/frontend-design`
 - Checked-in path: `.agents/skills/frontend-design`
 - Note: created for frontend UI design workflows with light-theme palette guidance, hierarchy rules, responsive screenshot validation, and PR screenshot evidence.
+
+## frontend-state-management
+
+- Source: local
+- Path: `.agents/skills/frontend-state-management`
+- Checked-in path: `.agents/skills/frontend-state-management`
+- Note: created for React state and side-effect workflows that use built-in React primitives, router-first URL state, cancellation-aware HTTP, and WebSocket lifecycle guidance.
+
+## frontend-accessibility
+
+- Source: local
+- Path: `.agents/skills/frontend-accessibility`
+- Checked-in path: `.agents/skills/frontend-accessibility`
+- Note: created for React accessibility workflows with semantic markup, focus behavior, axe coverage, and browser accessibility validation.
+
+## frontend-performance
+
+- Source: local
+- Path: `.agents/skills/frontend-performance`
+- Checked-in path: `.agents/skills/frontend-performance`
+- Note: created for React SPA runtime performance workflows with render-budget helpers and performance-test guidance.
+
+## frontend-animation
+
+- Source: local
+- Path: `.agents/skills/frontend-animation`
+- Checked-in path: `.agents/skills/frontend-animation`
+- Note: created for React app animation workflows with Motion for React, purposeful motion taste, reduced-motion handling, CSS motion audits, and browser validation guidance.
