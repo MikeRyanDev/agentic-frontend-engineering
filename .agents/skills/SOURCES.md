@@ -16,3 +16,10 @@ Canonical checked-in skill source: `.agents/skills`.
 - Path: `skill`
 - Checked-in path: `.agents/skills/skill-creator`
 - Note: upstream frontmatter name is `skill-creator`, so the checked-in folder uses that name.
+
+## research
+
+- Source: local
+- Path: `.agents/skills/research`
+- Checked-in path: `.agents/skills/research`
+- Note: created for repo-level research workflows that combine delegated repo search, online search, synthesis, and validation.
