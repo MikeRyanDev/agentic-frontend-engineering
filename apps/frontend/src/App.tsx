@@ -1,11 +1,26 @@
 import type { ChangeEvent, FormEvent, ReactElement } from "react";
-import { useRef, useState } from "react";
+import { useReducer, useState } from "react";
 
 import "./styles.css";
 
 type Todo = {
   readonly id: number;
   readonly title: string;
+};
+
+type TodoState = {
+  readonly nextTodoId: number;
+  readonly todos: readonly Todo[];
+};
+
+type TodoAction = {
+  readonly title: string;
+  readonly type: "todo-added";
+};
+
+const initialTodoState: TodoState = {
+  nextTodoId: 1,
+  todos: []
 };
 
 /**
@@ -19,12 +34,24 @@ function createTodo(id: number, title: string): Todo {
 }
 
 /**
+ * Applies todo state transitions for the simple in-memory app.
+ */
+function todoReducer(state: TodoState, action: TodoAction): TodoState {
+  switch (action.type) {
+    case "todo-added":
+      return {
+        nextTodoId: state.nextTodoId + 1,
+        todos: [...state.todos, createTodo(state.nextTodoId, action.title)]
+      };
+  }
+}
+
+/**
  * Renders a deliberately small in-memory todo app.
  */
 export function App(): ReactElement {
   const [todoTitle, setTodoTitle] = useState("");
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const nextTodoId = useRef(1);
+  const [todoState, dispatchTodoAction] = useReducer(todoReducer, initialTodoState);
 
   /**
    * Stores the current todo title draft.
@@ -45,10 +72,7 @@ export function App(): ReactElement {
       return;
     }
 
-    const todo = createTodo(nextTodoId.current, title);
-
-    nextTodoId.current += 1;
-    setTodos((currentTodos) => [...currentTodos, todo]);
+    dispatchTodoAction({ title, type: "todo-added" });
     setTodoTitle("");
   }
 
@@ -68,8 +92,8 @@ export function App(): ReactElement {
         </div>
       </form>
 
-      <ul className="todo-list">
-        {todos.map((todo) => (
+      <ul aria-label="Todos" className="todo-list">
+        {todoState.todos.map((todo) => (
           <li key={todo.id}>{todo.title}</li>
         ))}
       </ul>
