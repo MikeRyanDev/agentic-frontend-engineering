@@ -1,0 +1,46 @@
+{
+  "name": "agentic-frontend-engineering",
+  "version": "1.0.0",
+  "description": "Workshop repository for agentic frontend engineering.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter @afe/frontend dev",
+    "dev:api": "pnpm --filter @afe/api dev",
+    "dev:frontend": "pnpm --filter @afe/frontend dev",
+    "lint": "eslint .",
+    "test": "pnpm -r test",
+    "test:a11y": "pnpm --filter @afe/frontend test:a11y && pnpm e2e:a11y",
+    "test:performance": "pnpm --filter @afe/frontend test:performance && pnpm e2e:performance",
+    "test:unit": "pnpm -r test:unit",
+    "test:integration": "pnpm -r test:integration",
+    "typecheck": "pnpm -r typecheck",
+    "e2e": "playwright test",
+    "e2e:a11y": "playwright test --grep @a11y",
+    "e2e:performance": "playwright test --grep @performance"
+  },
+  "keywords": [
+    "agentic-frontend-engineering",
+    "workshop"
+  ],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.9.0",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.3",
+    "@eslint/js": "^9.39.4",
+    "@playwright/test": "^1.60.0",
+    "@types/jest-axe": "^3.5.9",
+    "@types/node": "^25.9.3",
+    "axe-core": "^4.12.1",
+    "eslint": "^9.39.4",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "globals": "^17.6.0",
+    "jest-axe": "^10.0.0",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.61.0",
+    "vitest": "^4.1.8"
+  }
+}
