@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 
@@ -16,7 +16,6 @@ type AppTestSetup = {
 function setupAppTest(): AppTestSetup {
   const user = userEvent.setup();
 
-  cleanup();
   render(<App />);
 
   return {
@@ -30,7 +29,6 @@ function setupAppTest(): AppTestSetup {
  * Verifies that the simple todo form renders.
  */
 function rendersTodoForm(): void {
-  cleanup();
   render(<App />);
 
   expect(screen.getByLabelText("Todo")).toBeInTheDocument();

@@ -1,5 +1,5 @@
 import { Profiler } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test } from "vitest";
 
@@ -10,8 +10,6 @@ import { createProfilerRecorder, type RenderSample } from "./test/performance.js
  * Renders the todo app under a React Profiler and returns captured samples.
  */
 function renderProfiledApp(samples: RenderSample[]): void {
-  cleanup();
-
   render(
     <Profiler id="simple-todo-app" onRender={createProfilerRecorder(samples)}>
       <App />
